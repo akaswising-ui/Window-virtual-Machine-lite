@@ -73,7 +73,10 @@ class MainActivity : ComponentActivity() {
             MaterialTheme {
                 MyOSDesktop(
                     rootPath = File(filesDir, "C").absolutePath,
-                    onImport = { openDocument.launch(arrayOf("*/*")) },
+                    onImport = { callback ->
+                        importedCallback = callback
+                        openDocument.launch(arrayOf("*/*"))
+                    },
                     onInspect = { path -> nativeInspectExe(path) },
                     onMessageBoxDemo = { title, message -> nativeMessageBoxDemo(title, message) }
                 )
@@ -139,7 +142,7 @@ private val Good = Color(0xFF6BD6A0)
 @Composable
 private fun MyOSDesktop(
     rootPath: String,
-    onImport: () -> Unit,
+    onImport: (((File) -> Unit) -> Unit),
     onInspect: (String) -> String,
     onMessageBoxDemo: (String, String) -> String
 ) {
@@ -222,7 +225,7 @@ private fun MyOSDesktop(
                             } else {
                                 importedFiles.forEach { Text("▣  $it", color = TextMuted, fontSize = 12.sp) }
                             }
-                            Button(onClick = onImport, colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
+                            Button(onClick = { onImport(::addImportedFile) }, colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
                                 Text("Import .exe", color = Color(0xFF071326))
                             }
                         }
